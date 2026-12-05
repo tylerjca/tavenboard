@@ -39,6 +39,14 @@ export default {
       return new Response("Could not create a board, please try again.", { status: 503 });
     }
 
+    // Live connection for a board: /b/brave-otter-lantern-42/ws
+    const wsMatch = url.pathname.match(/^\/b\/([^/]+)\/ws$/);
+    if (wsMatch) {
+      const id = normalizeBoardId(wsMatch[1]);
+      if (!id || id !== wsMatch[1]) return new Response("Board not found", { status: 404 });
+      return roomFor(env, id).fetch(request);
+    }
+
     // Board page: /b/brave-otter-lantern-42
     const match = url.pathname.match(/^\/b\/([^/]+)\/?$/);
     if (match && request.method === "GET") {
